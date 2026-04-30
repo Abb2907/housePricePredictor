@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Predictor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 0.85em;
+            color: #555;
+            margin-bottom: 4px;
+            text-transform: capitalize;
+        }
+        input, select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            grid-column: 1 / -1;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .result {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f9f0;
+            border-radius: 12px;
+            border: 2px solid #4caf50;
+        }
+        .result h2 { color: #2e7d32; font-size: 1.8em; }
+        .result p { color: #555; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 House Price Predictor</h1>
+        <form method="POST" action="/predict">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="area">Area (sq ft)</label>
+                    <input type="number" name="area" id="area" value="{{ form_data.area if form_data else '5000' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="bedrooms">Bedrooms</label>
+                    <input type="number" name="bedrooms" id="bedrooms" value="{{ form_data.bedrooms if form_data else '3' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="bathrooms">Bathrooms</label>
+                    <input type="number" name="bathrooms" id="bathrooms" value="{{ form_data.bathrooms if form_data else '2' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="stories">Stories</label>
+                    <input type="number" name="stories" id="stories" value="{{ form_data.stories if form_data else '2' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="mainroad">Main Road</label>
+                    <select name="mainroad" id="mainroad">
+                        <option value="1" {{ 'selected' if form_data and form_data.mainroad == '1' }}>Yes</option>
+                        <option value="0" {{ 'selected' if form_data and form_data.mainroad == '0' }}>No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="guestroom">Guest Room</label>
+                    <select name="guestroom" id="guestroom">
+                        <option value="0" {{ 'selected' if form_data and form_data.guestroom == '0' }}>No</option>
+                        <option value="1" {{ 'selected' if form_data and form_data.guestroom == '1' }}>Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="basement">Basement</label>
+                    <select name="basement" id="basement">
+                        <option value="0" {{ 'selected' if form_data and form_data.basement == '0' }}>No</option>
+                        <option value="1" {{ 'selected' if form_data and form_data.basement == '1' }}>Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="hotwaterheating">Hot Water Heating</label>
+                    <select name="hotwaterheating" id="hotwaterheating">
+                        <option value="0" {{ 'selected' if form_data and form_data.hotwaterheating == '0' }}>No</option>
+                        <option value="1" {{ 'selected' if form_data and form_data.hotwaterheating == '1' }}>Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="airconditioning">Air Conditioning</label>
+                    <select name="airconditioning" id="airconditioning">
+                        <option value="1" {{ 'selected' if form_data and form_data.airconditioning == '1' }}>Yes</option>
+                        <option value="0" {{ 'selected' if form_data and form_data.airconditioning == '0' }}>No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="parking">Parking Spots</label>
+                    <input type="number" name="parking" id="parking" value="{{ form_data.parking if form_data else '2' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="prefarea">Preferred Area</label>
+                    <select name="prefarea" id="prefarea">
+                        <option value="1" {{ 'selected' if form_data and form_data.prefarea == '1' }}>Yes</option>
+                        <option value="0" {{ 'selected' if form_data and form_data.prefarea == '0' }}>No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="furnishingstatus">Furnishing</label>
+                    <select name="furnishingstatus" id="furnishingstatus">
+                        <option value="2" {{ 'selected' if form_data and form_data.furnishingstatus == '2' }}>Furnished</option>
+                        <option value="1" {{ 'selected' if form_data and form_data.furnishingstatus == '1' }}>Semi-Furnished</option>
+                        <option value="0" {{ 'selected' if form_data and form_data.furnishingstatus == '0' }}>Unfurnished</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Predict Price</button>
+            </div>
+        </form>
+
+        {% if prediction %}
+        <div class="result">
+            <p>Estimated House Price</p>
+            <h2>{{ prediction }}</h2>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

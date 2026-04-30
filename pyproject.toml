@@ -1,0 +1,15 @@
+[project]
+name = "house-price-predictor"
+version = "0.1.0"
+description = "Predict house prices using ML models with Flask and Streamlit frontends"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas",
+    "scikit-learn",
+    "flask",
+    "streamlit",
+    "joblib",
+    "kaggle",
+    "numpy",
+    "python-dotenv",
+]
